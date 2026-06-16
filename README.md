@@ -1,6 +1,6 @@
 # Swag Labs E2E Test Suite
 
-End-to-end Selenium test suite for [saucedemo.com](https://www.saucedemo.com), covering the full purchase flow across all six built-in user types. Built with Java 17, JUnit 5, and Allure Reports.
+End-to-end BDD test suite for [saucedemo.com](https://www.saucedemo.com), covering login, shopping cart, checkout, and logout flows. Built with Java 17, Selenium 4, Cucumber 7, and Allure Reports.
 
 ---
 
@@ -11,8 +11,9 @@ End-to-end Selenium test suite for [saucedemo.com](https://www.saucedemo.com), c
 | Java | 17 |
 | Maven | 3.6+ |
 | Selenium | 4.21.0 |
-| JUnit Jupiter | 5.11.0 |
-| Allure JUnit5 | 2.27.0 |
+| Cucumber | 7.18.0 |
+| JUnit Platform Suite | 1.10.2 |
+| Allure Cucumber7 JVM | 2.27.0 |
 | AspectJ Weaver | 1.9.21 |
 
 ---
@@ -22,8 +23,8 @@ End-to-end Selenium test suite for [saucedemo.com](https://www.saucedemo.com), c
 - **Java 17+** — `java -version`
 - **Maven 3.6+** — `mvn -version`
 - **Google Chrome** — latest stable
-- **ChromeDriver** — Selenium 4 manages this automatically
-- **Allure CLI** — only needed for `allure serve` outside Maven ([install guide](https://allurereport.org/docs/install/))
+- **ChromeDriver** — managed automatically by Selenium 4
+- **Allure CLI** — only needed to run `allure serve` outside Maven ([install guide](https://allurereport.org/docs/install/))
 
 ---
 
@@ -32,89 +33,113 @@ End-to-end Selenium test suite for [saucedemo.com](https://www.saucedemo.com), c
 ```
 selenium-proj/
 ├── pom.xml
-└── src/test/java/com/tests/
-    ├── AppTest.java                  # Parameterized test entry point
-    ├── base/
-    │   └── BaseTest.java             # WebDriver setup and teardown
-    ├── data/
-    │   └── UserDataProvider.java     # All 6 user credentials + expected outcomes
-    ├── pages/                        # Page Object Model classes
-    │   ├── LoginPage.java
-    │   ├── InventoryPage.java
-    │   ├── CartPage.java
-    │   ├── CheckoutStepOnePage.java
-    │   ├── CheckoutStepTwoPage.java
-    │   ├── CheckoutCompletePage.java
-    │   └── LogoutPage.java
-    └── tests/
-        └── E2EFlowTest.java          # Step methods with @Step Allure annotations
+└── src/test/
+    ├── resources/
+    │   └── cucumber.properties          # Plugin configuration (Allure, HTML, JSON)
+    └── java/com/tests/
+        ├── runner/
+        │   └── CucumberRunner.java      # JUnit Platform Suite entry point
+        ├── hooks/
+        │   └── Hooks.java               # WebDriver setup and teardown (@Before/@After)
+        ├── features/
+        │   ├── login.feature
+        │   ├── shoppingCart.feature
+        │   ├── checkout.feature
+        │   └── logout.feature
+        ├── steps/
+        │   ├── LoginSteps.java
+        │   ├── CartSteps.java
+        │   ├── CheckoutSteps.java
+        │   └── LogoutSteps.java
+        ├── pages/                       # Page Object Model classes
+        │   ├── LoginPage.java
+        │   ├── InventoryPage.java
+        │   ├── CartPage.java
+        │   ├── CheckoutStepOnePage.java
+        │   ├── CheckoutStepTwoPage.java
+        │   └── CheckoutCompletePage.java
+        └── data/
+            └── UserDataProvider.java    # Shared user credentials
 ```
 
 ---
 
 ## Test Coverage
 
-The suite runs one parameterized test (`fullE2EFlow`) for each of the six saucedemo users:
+### Login (`login.feature`)
 
-| User | Password | Expected |
-|------|----------|----------|
-| `standard_user` | `secret_sauce` | Full flow passes |
-| `locked_out_user` | `secret_sauce` | Blocked at login |
-| `problem_user` | `secret_sauce` | Full flow — sort bug detected |
-| `performance_glitch_user` | `secret_sauce` | Full flow — slow login |
-| `error_user` | `secret_sauce` | Checkout form submit blocked |
-| `visual_user` | `secret_sauce` | Full flow — fake prices on checkout |
+| Scenario | Coverage |
+|----------|----------|
+| Successful login | 5 valid users via Scenario Outline |
+| Locked out user | Error message asserted |
+| Empty username | Validation message asserted |
+| Wrong password | Validation message asserted |
 
-### E2E Flow Steps
+### Shopping Cart (`shoppingCart.feature`)
 
-| Step | What is tested |
-|------|----------------|
-| 1 | Login — success path and locked-out error message |
-| 2 | Inventory sort by price low → high (ascending order assertion) |
-| 3 | Add 2 cheapest items to cart, verify cart badge = 2 |
-| 4 | Cart page — item count and total price match |
-| 5 | Checkout form — fill first name, last name, zip and submit |
-| 6 | Order summary — item total, 8% tax, and final total |
-| 8 | Order confirmation — "Thank you" message, navigate back home, cart empty |
-| 9 | Logout via burger menu, verify session cleared |
-| 10 | Browser back button blocked after logout (security check) |
+| Scenario | Coverage |
+|----------|----------|
+| Cart empty by default | No badge displayed |
+| Add multiple items | Badge count verified |
+| Remove an item | Badge disappears |
+| Cart persists on navigation | Item count on cart page |
+
+### Checkout (`checkout.feature`)
+
+| Scenario | Coverage |
+|----------|----------|
+| Valid checkout | Order summary displayed |
+| Missing first name | Error message asserted |
+| Missing last name | Error message asserted |
+| Missing zip code | Error message asserted |
+| Order totals | Item total, tax (8%), and final total verified |
+| Complete order | Confirmation page reached |
+
+### Logout (`logout.feature`)
+
+| Scenario | Coverage |
+|----------|----------|
+| Logout from inventory | Redirected to login page |
+| Session invalidated | Direct URL to inventory redirects to login |
 
 ---
 
 ## Running the Tests
 
 ```bash
-# Run the full suite (results go to target/allure-results/)
+# Run all scenarios
 mvn clean test
 
-# Generate a static HTML report in target/site/allure-maven-plugin/
-mvn allure:report
+# Run all scenarios and generate Masterthought HTML report
+mvn clean verify
 
-# Generate and open a live report in the browser
+# Open Allure report in the browser
 mvn allure:serve
+
+# Generate static Allure HTML (target/site/allure-maven-plugin/)
+mvn allure:report
 ```
+
+---
+
+## Reports
+
+After `mvn clean verify`, three reports are produced:
+
+| Report | Location |
+|--------|----------|
+| Allure (interactive) | `target/allure-results/` — open with `mvn allure:serve` |
+| Cucumber HTML | `target/cucumber-reports/cucumber.html` |
+| Masterthought HTML | `target/cucumber-html-reports/overview-features.html` |
 
 ---
 
 ## Design Patterns
 
-**Page Object Model** — each page of the application has a dedicated class under `pages/`. Page classes expose only semantic action methods (`login()`, `sortByPriceLowToHigh()`, `clickCheckout()`) and hide all locators and WebDriver calls.
+**BDD with Gherkin** — test intent is written in plain English in `.feature` files. Step definitions in `steps/` wire each Gherkin step to page actions.
 
-**Parameterized tests** — `@ParameterizedTest` + `@MethodSource` drives a single test method with all six user datasets. Adding a new user requires one line in `UserDataProvider`.
+**Page Object Model** — each application page has a dedicated class under `pages/` that exposes semantic methods (`login()`, `clickCheckout()`) and hides all locators and WebDriver calls.
 
-**Allure @Step** — step methods in `E2EFlowTest` are annotated with `@Step`, so each Allure report entry shows the full nested step hierarchy with parameters.
+**Cucumber Hooks** — `Hooks.java` manages the ChromeDriver lifecycle with `@Before`/`@After`, replacing JUnit `@BeforeEach`/`@AfterEach` which are not available in Cucumber scenarios.
 
-**Explicit waits** — all page classes use `WebDriverWait` with `ExpectedConditions` instead of `Thread.sleep` for locating elements, except for deliberate UI stabilization pauses around slow transitions.
-
----
-
-## Known Bugs (Detected by the Suite)
-
-These are intentional bugs in saucedemo.com that the tests identify and log without failing hard (to allow the full run to complete):
-
-| User | Bug |
-|------|-----|
-| `locked_out_user` | Blocked at login — expected, asserted |
-| `problem_user` | Price sort may display items out of order |
-| `error_user` | Last name field on checkout form is broken; form submit blocked |
-| `visual_user` | Checkout summary shows inflated item prices |
+**Explicit waits** — all page classes use `WebDriverWait` with `ExpectedConditions` to handle dynamic elements and page transitions reliably.

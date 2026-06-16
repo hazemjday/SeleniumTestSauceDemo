@@ -1,1 +1,8 @@
-com\tests\AppTest.class
+com\tests\pages\LogoutPage.class
+com\tests\pages\CheckoutCompletePage.class
+com\tests\pages\CartPage.class
+com\tests\pages\CheckoutStepTwoPage.class
+com\tests\pages\InventoryPage.class
+com\tests\data\UserDataProvider.class
+com\tests\pages\CheckoutStepOnePage.class
+com\tests\pages\LoginPage.class

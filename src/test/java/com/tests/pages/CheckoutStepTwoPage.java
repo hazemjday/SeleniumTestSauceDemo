@@ -62,4 +62,6 @@ public class CheckoutStepTwoPage {
     public boolean isOnCheckoutComplete() {
         return driver.getCurrentUrl().contains("checkout-complete");
     }
+
+
 }

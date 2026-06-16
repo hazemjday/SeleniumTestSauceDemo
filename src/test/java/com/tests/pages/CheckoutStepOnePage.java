@@ -17,7 +17,7 @@ public class CheckoutStepOnePage {
     private final By lastNameField  = By.id("last-name");
     private final By zipCodeField   = By.id("postal-code");
     private final By continueBtn    = By.id("continue");
- 
+    private final By errorMessage = By.cssSelector("h3[data-test='error']");
     //constructor for the driver and the wait duration to get items by ids
     public CheckoutStepOnePage(WebDriver driver) {
         this.driver = driver;
@@ -52,4 +52,10 @@ public class CheckoutStepOnePage {
     public boolean isOnCheckoutStepTwo() {
         return driver.getCurrentUrl().contains("checkout-step-two");
     }
+
+    public String getErrorMessage() {
+    return driver.findElement(errorMessage).getText();
+    }
+
+
 }

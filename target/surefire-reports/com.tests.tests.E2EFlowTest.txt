@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.tests.tests.E2EFlowTest
--------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.41 s -- in com.tests.tests.E2EFlowTest

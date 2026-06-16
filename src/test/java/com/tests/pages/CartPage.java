@@ -33,7 +33,7 @@ public class CartPage {
 
     // --- RESPONSIBILITY 2 ---
     // calculates total of all items in cart
-    public double calculateCartTotal() {
+    public double getCartTotal() {
         List<WebElement> prices = wait.until(
             ExpectedConditions.visibilityOfAllElementsLocatedBy(itemPrices)
         );
